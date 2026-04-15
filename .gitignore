@@ -1,5 +1,16 @@
-.venv
-datasets
-saved_models
-graphs
-__pycache__
+# Virtual Environment
+.venv/
+
+# Folder Cache Python
+__pycache__/
+*.pyc
+
+# Folder Output / Data Berat
+datasets/
+graphs/
+
+# Pengaturan Editor VS Code
+.vscode/
+
+# File Rahasia (Jika nanti kamu pakai password API)
+.env
