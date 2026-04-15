@@ -1,32 +1,35 @@
-# Blueprint: Pengembangan Aplikasi Prediksi Harga Cabai
+# Blueprint: Aplikasi Prediksi Harga Cabai (Sinkronisasi Proposal)
 
-## 1. Konteks Proyek & Aturan Dasar
-- **Tujuan Utama:** Membangun antarmuka *Thin Client* untuk aplikasi prediksi harga pangan (Cabai Rawit Merah).
-- **Status ML:** Model kecerdasan buatan (Stacked LSTM) sudah selesai dilatih dan dievaluasi (menggunakan proporsi pemisahan data 70:20:10). 
-- **Aturan Ketat:** JANGAN mengubah, menghapus, atau memodifikasi file *training*, *preprocessing*, atau *data handler* Python yang sudah ada. Fokus murni pada pembuatan Backend API dan Frontend Mobile.
+## 1. Konteks & Batasan Masalah (Ref: Bab 1.3)
+- [cite_start]**Tujuan:** Prediksi harga H+1 menggunakan LSTM[cite: 1, 12].
+- [cite_start]**Sifat Input:** Volatile (sementara), tidak disimpan ke database utama untuk menjaga integritas data latih[cite: 1, 11].
+- [cite_start]**Arsitektur:** Thin Client (Komputasi berat di server)[cite: 1, 40].
 
-## 2. Aset yang Tersedia
-- Direktori model: `saved_models/`
-- File Model: `model_terbaik_ws7_n128_b16_mape3.12.keras`
-- File Scaler: `scaler_cabai.pkl`
+## 2. Fase 1: Backend API (Python/FastAPI)
+- **Endpoint 1 (Dashboard):** `GET /api/prices/latest`
+  - Mengambil 7 data historis terakhir dari database MySQL untuk visualisasi grafik.
+- **Endpoint 2 (Prediksi):** `POST /api/predict/interactive`
+  - [cite_start]**Input:** `{"harga_hari_ini": int}` (Ref: Use Case Spesifikasi Tabel 3.3).
+  - **Logic:** 1. Ambil 6 harga terakhir dari database.
+    2. Gabungkan (*append*) dengan `harga_hari_ini` dari user.
+    3. Normalisasi & Sliding Window (Total 7 hari).
+    4. Jalankan `model.predict()`.
+  - **Output:** JSON berisi `predicted_price` dan `trend_label`.
 
-## 3. Tugas Fase 1: Backend API (Python / FastAPI)
-1. Buat file `main_api.py` menggunakan kerangka kerja FastAPI.
-2. Saat *startup*, muat model `.keras` dan *scaler* (`joblib`) ke dalam memori.
-3. Buat *endpoint* `POST /api/predict` yang menerima payload JSON berupa tepat 7 harga harian berurutan (`Window Size = 7`).
-4. Alur Logika *Endpoint*: 
-   - Normalisasi *input* menggunakan *scaler*.
-   - Ubah bentuk matriks menjadi `(1, 7, 1)` untuk LSTM.
-   - Lakukan prediksi.
-   - *Inverse-transform* hasil prediksi kembali ke wujud Rupiah murni.
-   - Kembalikan respons JSON yang rapi berisi tebakan harga besok.
+## 3. Fase 2: Frontend Mobile (Flutter + GetX)
+- **HomeView (Dashboard):**
+  - Secara otomatis memanggil `GET /api/prices/latest`.
+  - [cite_start]Menampilkan grafik `fl_chart` untuk tren historis[cite: 1, 32].
+- **PredictionView (Formulir Prediksi):**
+  - [cite_start]Menyediakan 1 `TextField` untuk input harga hari ini.
+  - [cite_start]**Fitur Pre-filled:** Form otomatis terisi harga resmi jika admin sudah update (Ref: Alur Alternatif 3a)[cite: 1, 34].
+  - [cite_start]**Validasi:** Mencegah input negatif atau non-numerik (Ref: TC-04, TC-05)[cite: 1, 46, 47].
+- [cite_start]**State Management:** Menggunakan GetX untuk transisi antara status *Loading*, *Success*, dan *Error*[cite: 1, 46].
 
-## 4. Tugas Fase 2: Frontend Mobile (Flutter)
-1. Inisialisasi struktur proyek Flutter yang bersih.
-2. **Wajib** menggunakan ekosistem **GetX** secara eksklusif untuk *State Management*, *Route Management*, dan *Dependency Injection*.
-3. Buat antarmuka pengguna (UI) yang modern dan bersih untuk menginput 7 data harga historis.
-4. Buat *GetX Controller* yang menangani:
-   - Pengiriman *request* HTTP POST ke Backend API.
-   - Manajemen *loading state* (indikator memuat).
-   - Penanganan *error* jaringan.
-   - Menampilkan hasil tebakan harga di layar dengan elegan.
+Visualisasi: Gunakan fl_chart untuk menampilkan tren 7 hari historis (garis solid) dan 1 hari prediksi (titik/garis berbeda).
+
+Validasi Ketat (Ref: Tabel 3.6):
+
+Jika input kosong: Tampilkan pesan error "masukan harga hari ini" (TC-07).
+
+Jika input negatif: Cegah proses API dan tampilkan pesan "Harga tidak boleh negatif" (TC-05).

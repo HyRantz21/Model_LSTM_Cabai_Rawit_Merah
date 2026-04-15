@@ -14,3 +14,6 @@ graphs/
 
 # File Rahasia (Jika nanti kamu pakai password API)
 .env
+
+# IA Agent
+blueprint.md
