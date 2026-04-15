@@ -9,7 +9,7 @@ class HomeController extends GetxController {
   final historiHarga = <double>[].obs;
   final errorMessage = ''.obs;
 
-  final hargaController = TextEditingController();
+  final hargaControllers = List.generate(7, (index) => TextEditingController());
 
   @override
   void onInit() {
@@ -20,7 +20,9 @@ class HomeController extends GetxController {
 
   @override
   void onClose() {
-    hargaController.dispose();
+    for (var controller in hargaControllers) {
+      controller.dispose();
+    }
     super.onClose();
   }
 
@@ -43,8 +45,10 @@ class HomeController extends GetxController {
               .map((e) => (e as num).toDouble())
               .toList();
 
-          if (historiHarga.isNotEmpty) {
-            hargaController.text = historiHarga.last.toInt().toString();
+          if (historiHarga.length == 7) {
+            for (int i = 0; i < 7; i++) {
+              hargaControllers[i].text = historiHarga[i].toInt().toString();
+            }
           }
         } else {
           errorMessage.value = "Format detail respons server tidak dikenali.";
@@ -62,42 +66,51 @@ class HomeController extends GetxController {
   }
 
   Future<void> fetchInteractivePrediction() async {
-    String rawText = hargaController.text.trim();
+    List<int> enteredValues = [];
 
-    if (rawText.isEmpty) {
-      Get.snackbar(
-        'Error',
-        'masukan harga hari ini',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return;
-    }
+    for (var controller in hargaControllers) {
+      String rawText = controller.text.trim();
 
-    int? hargaHariIni = int.tryParse(rawText);
+      if (rawText.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Semua harga harus diisi',
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
 
-    if (hargaHariIni == null) {
-      Get.snackbar(
-        'Error',
-        'Format harga tidak valid',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return;
-    }
+      int? val = int.tryParse(rawText);
 
-    if (hargaHariIni < 0) {
-      Get.snackbar(
-        'Error',
-        'Harga tidak boleh negatif',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return;
+      if (val == null) {
+        Get.snackbar(
+          'Error',
+          'Format harga tidak valid',
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      if (val < 0) {
+        Get.snackbar(
+          'Error',
+          'Harga tidak boleh negatif',
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+      enteredValues.add(val);
     }
 
     isLoading.value = true;
     errorMessage.value = '';
+
+    // Karena backend masih menggunakan sliding window 6 data + 1 input,
+    // kita asumsikan yang dikirim ke API hanya harga_hari_ini (index 6 / last).
+    int hargaHariIni = enteredValues.last;
 
     try {
       // 1. HTTP POST Request sesuai Endpoint interaktif
