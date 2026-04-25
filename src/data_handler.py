@@ -23,7 +23,13 @@ def load_and_clean_data(file_path):
     # Penanganan Waktu Kosong (Resampling & Interpolasi)
     df_daily = df_melted.asfreq('D')
     df_daily['Harga'] = df_daily['Harga'].interpolate(method='linear')
-    df_final = df_daily.dropna(subset=['Harga'])
+    df_final = df_daily.dropna(subset=['Harga']).copy()
     
-    print("Data bersih siap digunakan!")
+    # --- TEKNIK DIFFERENCING (KHUSUS JURNAL) ---
+    # Menghitung selisih harga hari ini dengan hari kemarin
+    df_final['Selisih_Harga'] = df_final['Harga'].diff()
+    # Hapus baris pertama karena pasti kosong (tidak ada hari sebelum hari pertama)
+    df_final = df_final.dropna()
+    
+    print("Data bersih dan Differencing siap digunakan!")
     return df_final
