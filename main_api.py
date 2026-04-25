@@ -19,8 +19,8 @@ app = FastAPI(
 )
 
 # Konfigurasi Path Sesuai Blueprint
-MODEL_PATH = "saved_models/model_terbaik_ws7_n128_b16_mape3.29.keras"
-SCALER_PATH = "saved_models/scaler_terbaik_ws7_n128_b16_mape3.29.pkl"
+MODEL_PATH = "saved_models/model_terbaik_ws7_n128_b32_mape3.29.keras"
+SCALER_PATH = "saved_models/scaler_terbaik_ws7_n128_b32_mape3.29.pkl"
 
 # Global Variables untuk Model & Scaler
 global_model = None

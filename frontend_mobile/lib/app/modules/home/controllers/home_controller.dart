@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 
 class HomeController extends GetxController {
   final isLoading = true.obs;
@@ -74,7 +75,7 @@ class HomeController extends GetxController {
       if (rawText.isEmpty) {
         Get.snackbar(
           'Error',
-          'Semua harga harus diisi',
+          'masukan harga hari ini',
           backgroundColor: Colors.red,
           colorText: Colors.white,
         );
@@ -133,6 +134,91 @@ class HomeController extends GetxController {
           historiHarga.value = historyRaw
               .map((e) => (e as num).toDouble())
               .toList();
+              
+          // Menampilkan Notifikasi & BottomSheet
+          final formatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+          final hasil = formatter.format(predictedPrice.value);
+
+          Get.snackbar(
+            'Sukses',
+            'Prediksi Berhasil: $hasil',
+            backgroundColor: Colors.green[600],
+            colorText: Colors.white,
+            snackPosition: SnackPosition.TOP,
+          );
+
+          Get.bottomSheet(
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const Icon(Icons.show_chart, color: Colors.red, size: 56),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Prediksi Harga Besok',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.black54,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    hasil,
+                    style: const TextStyle(
+                      fontSize: 38,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.black87,
+                      letterSpacing: -1,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Get.back(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red[600],
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'Kembali ke Dashboard',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+            isScrollControlled: true,
+          );
+
         } else {
           errorMessage.value = "Format detail respons server tidak dikenali.";
         }

@@ -1,29 +1,25 @@
-"File home_view.dart saat ini terlalu panjang (monolithic). Saya ingin melakukan refactoring agar kode ini menganut prinsip Clean Code dengan memisahkan UI menjadi komponen-komponen kecil (Reusable Widgets).
+"Saya ingin melakukan Refactoring (Clean Code) sekaligus meningkatkan UX hasil prediksi agar pengguna tidak perlu scroll ke atas.
 
-Tugas 1: Buat Folder Widgets
-Buat folder widgets di dalam direktori home (sejajar dengan views, controllers, bindings).
+Tugas 1: Refactoring Widgets
 
-Tugas 2: Ekstrak Komponen menjadi File Terpisah
-Buat 4 file widget baru di dalam folder widgets tersebut. Tiap widget harus menerima HomeController (via GetView atau parameter) dan currencyFormatter jika diperlukan:
+Buat folder widgets di dalam direktori home.
 
-prediction_card.dart: Berisi UI Card "Prediksi Harga Besok" beserta angka besarnya.
+Pecah home_view.dart menjadi file terpisah: prediction_card.dart, simulation_form.dart (termasuk ExpansionTile), history_chart.dart, dan history_list.dart.
 
-simulation_form.dart: Berisi UI Card "Simulasi Prediksi" (termasuk TextField Hari Ini, ExpansionTile untuk H-6 s/d H-1, dan tombol Hitung Prediksi).
+Pastikan home_view.dart hanya bertugas menyusun widget-widget tersebut.
 
-history_chart.dart: Berisi UI Card untuk LineChart dari package fl_chart.
+Tugas 2: Implementasi Floating Result (UX Improvement)
 
-history_list.dart: Berisi ListView.builder yang menampilkan histori 7 hari.
+Di HomeController, pada fungsi fetchInteractivePrediction(), setelah data berhasil diterima dari API:
 
-Tugas 3: Bersihkan home_view.dart
-Setelah keempat widget di atas dibuat, rombak isi home_view.dart. File ini sekarang HANYA bertugas memanggil widget-widget tersebut secara berurutan. Contoh kerangka barunya di dalam SingleChildScrollView:
+Munculkan Get.snackbar di bagian atas layar dengan pesan: 'Prediksi Berhasil: Rp ${hasil}'.
 
-Dart
-PredictionCard(),
-const SizedBox(height: 16),
-SimulationForm(),
-const SizedBox(height: 40),
-HistoryChart(),
-const SizedBox(height: 16),
-HistoryList(),
+OPSIONAL: Selain snackbar, tampilkan juga Get.bottomSheet yang elegan berisi kartu hasil prediksi sehingga pengguna langsung bisa melihat angka besarnya tanpa scroll ke atas.
 
-Pastikan semua import sudah benar dan aplikasi tetap berjalan normal tanpa mengubah logic atau state management sama sekali. Silakan kerjakan."
+Pastikan pesan error (seperti input negatif atau kosong) tetap muncul menggunakan snackbar berwarna merah sesuai aturan pengujian kita.
+
+Tugas 3: Perbaikan Pesan Error (TC-07)
+
+Ubah pesan error saat input kosong menjadi: 'masukan harga hari ini' agar persis sesuai dengan rencana pengujian fungsional.
+
+Silakan kerjakan pemisahan file dan pembaruan logika ini sekarang."
