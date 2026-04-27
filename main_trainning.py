@@ -51,7 +51,7 @@ if not file_path:
 df_final = load_and_clean_data(file_path)
 
 # 4. SKENARIO EKSPERIMEN
-daftar_window_size = [7, 14]
+daftar_window_size = [7]
 daftar_neuron = [16, 32, 64, 128]
 daftar_batch_size = [8, 16, 32]
 learning_rate = 0.001
