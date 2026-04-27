@@ -23,7 +23,20 @@ def load_and_clean_data(file_path):
     # Penanganan Waktu Kosong (Resampling & Interpolasi)
     df_daily = df_melted.asfreq('D')
     df_daily['Harga'] = df_daily['Harga'].interpolate(method='linear')
-    df_final = df_daily.dropna(subset=['Harga'])
     
-    print("Data bersih siap digunakan!")
+    # =======================================================
+    # FITUR BARU: INDIKATOR TEKNIKAL (MULTIVARIAT)
+    # =======================================================
+    # 1. EMA 3 Hari (Tren Sangat Cepat)
+    df_daily['EMA_3'] = df_daily['Harga'].ewm(span=3, adjust=False).mean()
+    # 2. EMA 7 Hari (Tren Menengah)
+    df_daily['EMA_7'] = df_daily['Harga'].ewm(span=7, adjust=False).mean()
+    # 3. Momentum (Selisih Harga Hari Ini vs Kemarin) -> Menangkap Arah!
+    df_daily['Momentum'] = df_daily['Harga'].diff()
+    
+    # Membuang baris pertama yang bernilai NaN akibat perhitungan .diff()
+    df_final = df_daily.dropna()
+    # =======================================================
+    
+    print("Data bersih & Fitur Teknikal siap digunakan!")
     return df_final
