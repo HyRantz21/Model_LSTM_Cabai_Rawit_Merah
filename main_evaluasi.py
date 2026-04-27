@@ -86,7 +86,9 @@ def hitung_metrik(aktual, prediksi):
 rmse_test, mae_test, mape_test, r2_test, mda_test, u2_test = hitung_metrik(aktual_test_rp, pred_test_rp)
 rmse_val, mae_val, mape_val, r2_val, mda_val, u2_val = hitung_metrik(aktual_val_rp, pred_val_rp)
 
-# --- VISUALISASI GRAFIK ---
+# =========================================================================
+# --- VISUALISASI GRAFIK 1: PERBANDINGAN GARIS (PREDIKSI VS AKTUAL) ---
+# =========================================================================
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(15, 13))
 fig.suptitle(f'Evaluasi Model Jurnal (Teknik Differencing)\nModel: {nama_file_model}', fontsize=16, fontweight='bold')
 
@@ -120,4 +122,57 @@ teks_laporan = (
 fig.text(0.5, 0.06, teks_laporan, ha='center', va='center', fontsize=11, linespacing=1.5,
          bbox=dict(facecolor='#e9f5ff', alpha=0.9, edgecolor='#007bff', boxstyle='round,pad=1'))
 
+# =========================================================================
+# --- VISUALISASI GRAFIK 2: DIAGNOSTIK R2, MDA, THEIL'S U2 ---
+# =========================================================================
+fig2 = plt.figure(figsize=(16, 5))
+fig2.suptitle(f'Diagnostic Plots: R-Squared, MDA, dan Theil\'s U2 (Data Uji 20%)\nModel: {nama_file_model}', fontsize=14, fontweight='bold')
+
+# 1. Scatter Plot R-Squared
+ax_r2 = fig2.add_subplot(1, 3, 1)
+ax_r2.scatter(aktual_test_rp.flatten(), pred_test_rp.flatten(), alpha=0.6, color='dodgerblue', edgecolor='k')
+
+min_val = min(np.min(aktual_test_rp), np.min(pred_test_rp))
+max_val = max(np.max(aktual_test_rp), np.max(pred_test_rp))
+ax_r2.plot([min_val, max_val], [min_val, max_val], color='red', linestyle='dashed', linewidth=2, label='Garis Sempurna (y=x)')
+
+ax_r2.set_title(f'Scatter Plot (R-Squared: {r2_test:.4f})', fontsize=12)
+ax_r2.set_xlabel('Harga Aktual (Rp)', fontsize=11)
+ax_r2.set_ylabel('Harga Prediksi LSTM (Rp)', fontsize=11)
+ax_r2.legend()
+ax_r2.grid(True, linestyle='--', alpha=0.5)
+
+# 2. Bar Chart MDA
+ax_mda = fig2.add_subplot(1, 3, 2)
+arah_asli = np.sign(aktual_test_rp[1:] - aktual_test_rp[:-1])
+arah_prediksi = np.sign(pred_test_rp[1:] - aktual_test_rp[:-1])
+
+benar = np.sum(arah_asli == arah_prediksi)
+salah = len(arah_asli) - benar
+
+bar_mda = ax_mda.bar(['Tebak Arah Benar', 'Tebak Arah Salah'], [benar, salah], color=['#28a745', '#dc3545'], alpha=0.8)
+ax_mda.set_title(f'Akurasi Arah Momentum (MDA: {mda_test:.2f}%)', fontsize=12)
+ax_mda.set_ylabel('Jumlah Hari', fontsize=11)
+
+for p in bar_mda:
+    tinggi = p.get_height()
+    ax_mda.text(p.get_x() + p.get_width()/2., tinggi + 0.5, f'{int(tinggi)} Hari', ha='center', va='bottom', fontweight='bold')
+
+# 3. Bar Chart Theil's U2
+ax_u2 = fig2.add_subplot(1, 3, 3)
+num = np.sum(np.square((pred_test_rp[1:] - aktual_test_rp[1:]) / aktual_test_rp[:-1]))
+den = np.sum(np.square((aktual_test_rp[1:] - aktual_test_rp[:-1]) / aktual_test_rp[:-1]))
+
+bar_u2 = ax_u2.bar(['Error LSTM', 'Error Model Naïve\n(Tebak Harga Kemarin)'], [num, den], color=['#007bff', '#fd7e14'], alpha=0.8)
+ax_u2.set_title(f'Theil\'s U2 Statistic: {u2_test:.4f}', fontsize=12)
+ax_u2.set_ylabel('Total Skor Error', fontsize=11)
+
+for p in bar_u2:
+    tinggi = p.get_height()
+    ax_u2.text(p.get_x() + p.get_width()/2., tinggi, f'{tinggi:.4f}', ha='center', va='bottom', fontweight='bold')
+
+plt.tight_layout()
+fig2.subplots_adjust(top=0.85)
+
+print("\nBerhasil! Menampilkan 2 Jendela Grafik... (Tutup jendela grafik untuk menghentikan program)")
 plt.show()
