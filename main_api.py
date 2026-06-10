@@ -1,12 +1,13 @@
 import os
 import tkinter as tk
 from tkinter import filedialog
+import time # <-- Baru: Import modul waktu
 
 os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 
 # pyrefly: ignore [missing-import]
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request # <-- Baru: Tambahkan Request
 import numpy as np
 import joblib
 import tensorflow as tf
@@ -14,7 +15,6 @@ import tensorflow as tf
 from pydantic import BaseModel
 # pyrefly: ignore [missing-import]
 import mysql.connector 
-
 
 def pilih_file_windows(title, filetypes):
     """Fungsi untuk memunculkan Dialog Box Windows"""
@@ -31,7 +31,6 @@ MODEL_PATH = pilih_file_windows("Pilih File Model (.keras)", [("Keras Model", "*
 
 print("Membuka dialog untuk memilih Scaler...")
 SCALER_PATH = pilih_file_windows("Pilih File Scaler (.pkl)", [("Pickle Scaler", "*.pkl"), ("All Files", "*.*")])
-
 
 if not MODEL_PATH:
     MODEL_PATH = "saved_models/model_terbaik_ws7_n128_b32_mape3.29.keras"
@@ -50,6 +49,20 @@ app = FastAPI(
     description="API dengan fitur pemilih model via Windows Dialog Box.",
     version="5.0.0"
 )
+
+# =========================================================
+# BARU: MIDDLEWARE UNTUK MENCATAT LATENSI PROSES (WAKTU AI)
+# =========================================================
+@app.middleware("http")
+async def catat_waktu_proses(request: Request, call_next):
+    waktu_mulai = time.time()
+    response = await call_next(request)
+    waktu_selesai = time.time()
+    
+    waktu_proses_ms = (waktu_selesai - waktu_mulai) * 1000
+    print(f"⚙️ [AI ENGINE] Endpoint {request.url.path} dieksekusi dalam {waktu_proses_ms:.2f} ms")
+    
+    return response
 
 # Global Variables untuk Model & Scaler
 global_model = None
@@ -90,7 +103,6 @@ async def startup_event():
     """ Muat model .keras dan scaler (.pkl) ke memori di awal """
     global global_model, global_scaler
     
-    # [KODE LOAD MODEL TETAP SAMA SEPERTI SEBELUMNYA]
     try:
         if not os.path.exists(MODEL_PATH):
             import glob

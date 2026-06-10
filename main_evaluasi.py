@@ -9,6 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 import numpy as np
 import pandas as pd
+# pyrefly: ignore [missing-import]
 import matplotlib.pyplot as plt
 from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
 import re
@@ -102,6 +103,7 @@ rmse_val, mae_val, mape_val, r2_val, mda_val, u2_val = hitung_metrik(aktual_val_
 # =========================================================================
 # --- VISUALISASI GRAFIK 1: PERBANDINGAN GARIS (RATA KIRI & SIMETRIS) ---
 # =========================================================================
+# pyrefly: ignore [missing-import]
 import matplotlib.gridspec as gridspec
 fig = plt.figure(figsize=(16, 12))
 # Menyesuaikan jarak antar komponen
